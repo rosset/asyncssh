@@ -30,7 +30,7 @@ jobs:
       fail-fast: false
       matrix:
         os: [ubuntu-latest, macos-latest, windows-latest]
-        python-version: ["3.10", "3.11", "3.12", "3.13", "3.14", "3.15"]
+        python-version: ["3.10", "3.11", "3.12", "3.13", "3.14", "3.15", "3.16"]
 
     runs-on: ${{ matrix.os }}
     env:
@@ -87,7 +87,7 @@ jobs:
           sudo apt install -y --no-install-recommends libnettle8 libssl-dev libkrb5-dev ssh cmake ninja-build
 
       - name: Install nettle 4 (Linux, Python 3.15)
-        if: ${{ runner.os == 'Linux' && matrix.python-version == '3.15' }}
+        if: ${{ runner.os == 'Linux' && (matrix.python-version == '3.15' || matrix.python-version == '3.16') }}
         run: |
           sudo apt install -y --no-install-recommends m4
           tarball=nettle-${{ env.nettle4_version }}.tar.gz
@@ -109,13 +109,13 @@ jobs:
           echo "DYLD_FALLBACK_LIBRARY_PATH=$(brew --prefix nettle@3)/lib:$(brew --prefix)/lib" >> $GITHUB_ENV
 
       - name: Install nettle 4 (macOS, Python 3.15)
-        if: ${{ runner.os == 'macOS' && matrix.python-version == '3.15' }}
+        if: ${{ runner.os == 'macOS' && (matrix.python-version == '3.15' || matrix.python-version == '3.16') }}
         run: |
           brew install nettle
           cp -L "$(brew --prefix nettle)/lib/libnettle.9.dylib" "$Python_ROOT_DIR/lib"
 
       - name: Install nettle (Windows)
-        if: ${{ runner.os == 'Windows' && matrix.python-version != '3.15' }}
+        if: ${{ runner.os == 'Windows' && matrix.python-version != '3.15' && matrix.python-version != '3.16' }}
         shell: pwsh
         run: |
           curl -fLO https://github.com/ShiftMediaProject/nettle/releases/download/${{ env.nettle_version }}/libnettle_${{ env.nettle_version }}_msvc17.zip
@@ -123,7 +123,7 @@ jobs:
           cp nettle\bin\x64\nettle.dll "$env:Python_ROOT_DIR"
 
       - name: Install nettle 4 (Windows, Python 3.15)
-        if: ${{ runner.os == 'Windows' && matrix.python-version == '3.15' }}
+        if: ${{ runner.os == 'Windows' && (matrix.python-version == '3.15' || matrix.python-version == '3.16') }}
         shell: pwsh
         run: |
           C:\msys64\usr\bin\pacman.exe -Sy --noconfirm --needed mingw-w64-ucrt-x86_64-nettle

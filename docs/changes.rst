@@ -3,6 +3,11 @@
 Change Log
 ==========
 
+Release 2.24.x (TBD)
+--------------------
+
+* Added support for Python 3.16.
+
 Release 2.24.2 (27 Nov 2026)
 ----------------------------
 
